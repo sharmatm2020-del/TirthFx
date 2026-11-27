@@ -1,0 +1,6 @@
+{
+  "name": "Trith FX — Forex Trading",
+  "description": "Trade forex with institutional-grade spreads, 0.014s average execution speed, and professional charting and risk management tools on Trith FX.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
