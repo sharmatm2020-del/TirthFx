@@ -615,7 +615,7 @@ export default function App() {
                 <BrandImage
                   src={STITCH_IMAGES.logo}
                   alt="Tirth FX logo"
-                  className="w-8 h-8 lg:w-9 lg:h-9 rounded-full object-cover border border-dark-outline-variant"
+                  className="w-9 h-9 lg:w-10 lg:h-10 rounded-full object-cover border border-dark-outline-variant"
                   fallbackLabel="TFX"
                   fallbackIcon="currency_exchange"
                 />

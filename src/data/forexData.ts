@@ -20,7 +20,7 @@ export interface SpreadCategoryData {
 }
 
 export const STITCH_IMAGES = {
-  logo: '/src/assets/images/tirth_fx_logo_1795975237587.jpg',
+  logo: '/assets/aistudio/FB_IMG_1795723221219__2__24d47c45.jpg',
   heroApp: '/src/assets/images/hero_forex_app_1795975239474.jpg',
   platformDesktop: '/src/assets/images/platform_desktop_preview_1795975239465.jpg',
 } as const;

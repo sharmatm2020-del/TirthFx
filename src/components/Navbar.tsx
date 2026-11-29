@@ -54,7 +54,7 @@ export function Navbar({
               <BrandImage
                 src={STITCH_IMAGES.logo}
                 alt="Tirth FX logo"
-                className="w-8 h-8 lg:w-9 lg:h-9 rounded-full object-cover border border-light-outline-variant"
+                className="w-9 h-9 lg:w-10 lg:h-10 rounded-full object-cover border border-light-outline-variant"
                 fallbackLabel="TFX"
                 fallbackIcon="currency_exchange"
               />
@@ -152,7 +152,7 @@ export function Navbar({
                   <BrandImage
                     src={STITCH_IMAGES.logo}
                     alt="Tirth FX logo"
-                    className="w-8 h-8 rounded-full object-cover border border-light-outline-variant"
+                    className="w-9 h-9 rounded-full object-cover border border-light-outline-variant"
                     fallbackLabel="TFX"
                   />
                   <span className="font-headline text-title-lg text-light-on-surface">Tirth FX</span>
