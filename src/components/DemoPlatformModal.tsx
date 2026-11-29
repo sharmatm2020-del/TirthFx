@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { EXTENDED_FX_PAIRS, OPEN_ACCOUNT_URL } from '../data/forexData';
+import { fetchLiveChart } from '../utils/liveChartsApi';
+import {
+  generateFallbackCandles,
+  type ChartCandle,
+  type ChartTimeframe,
+} from '../utils/marketHelpers';
 
 interface DemoPlatformModalProps {
   isOpen: boolean;
@@ -21,22 +27,7 @@ interface DemoPosition {
   executedIn: string;
 }
 
-const TIMEFRAMES = ['1M', '15M', '1H', '4H', '1D'] as const;
-
-function generateCandles(basePrice: number, pipStep: number, seedOffset: number) {
-  const candles = [];
-  let price = basePrice - pipStep * 14;
-  for (let i = 0; i < 28; i++) {
-    const wave = Math.sin((i + seedOffset) * 0.55) * 6 + Math.cos((i + seedOffset) * 0.3) * 3;
-    const open = price;
-    const close = Number((basePrice + wave * pipStep).toFixed(6));
-    const high = Number((Math.max(open, close) + pipStep * (2 + (i % 3))).toFixed(6));
-    const low = Number((Math.min(open, close) - pipStep * (2 + ((i + 1) % 3))).toFixed(6));
-    candles.push({ open, close, high, low });
-    price = close;
-  }
-  return candles;
-}
+const TIMEFRAMES: readonly ChartTimeframe[] = ['1M', '15M', '1H', '4H', '1D'] as const;
 
 export function DemoPlatformModal({
   isOpen,
@@ -46,20 +37,40 @@ export function DemoPlatformModal({
   const demoPairs = useMemo(
     () =>
       EXTENDED_FX_PAIRS.filter((p) =>
-        ['EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'BTCUSD', 'ETHUSD'].includes(p.pair)
+        [
+          'EURUSD',
+          'GBPUSD',
+          'USDJPY',
+          'AUDUSD',
+          'XAUUSD',
+          'XAGUSD',
+          'USOIL',
+          'UKOIL',
+          'BTCUSD',
+          'ETHUSD',
+        ].includes(p.pair)
       ),
     []
   );
 
   const [selectedPair, setSelectedPair] = useState(initialPair);
-  const [timeframe, setTimeframe] = useState<(typeof TIMEFRAMES)[number]>('15M');
+  const [timeframe, setTimeframe] = useState<ChartTimeframe>('15M');
   const [showSma, setShowSma] = useState(true);
   const [side, setSide] = useState<'BUY' | 'SELL'>('BUY');
   const [orderType, setOrderType] = useState<'Market' | 'Limit'>('Market');
   const [lots, setLots] = useState(0.5);
   const [slPips, setSlPips] = useState(20);
   const [tpPips, setTpPips] = useState(40);
-  const [tickOffset, setTickOffset] = useState(0);
+  const [liveChart, setLiveChart] = useState<{
+    symbol: string;
+    timeframe: ChartTimeframe;
+    bid: number;
+    ask: number;
+    spreadText: string;
+    candles: ChartCandle[];
+    live: boolean;
+    updatedAt: string;
+  } | null>(null);
   const [balance, setBalance] = useState(100000);
   const [positions, setPositions] = useState<DemoPosition[]>([
     {
@@ -90,28 +101,69 @@ export function DemoPlatformModal({
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleEsc);
-    const interval = window.setInterval(() => {
-      setTickOffset((prev) => (prev + 1) % 100);
-    }, 2200);
     return () => {
       window.removeEventListener('keydown', handleEsc);
-      window.clearInterval(interval);
     };
   }, [isOpen, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    const controller = new AbortController();
+
+    const pullChart = async () => {
+      try {
+        const data = await fetchLiveChart(selectedPair, timeframe, controller.signal);
+        if (active) {
+          setLiveChart({
+            symbol: data.symbol,
+            timeframe: data.timeframe,
+            bid: data.bid,
+            ask: data.ask,
+            spreadText: data.spreadText,
+            candles: data.candles,
+            live: data.live,
+            updatedAt: data.updatedAt,
+          });
+        }
+      } catch {
+        // Ignore abort errors or retain deterministic fallback
+      }
+    };
+
+    void pullChart();
+    const poll = window.setInterval(() => {
+      void pullChart();
+    }, 10000);
+
+    return () => {
+      active = false;
+      controller.abort();
+      window.clearInterval(poll);
+    };
+  }, [isOpen, selectedPair, timeframe]);
 
   if (!isOpen) return null;
 
   const instrument = demoPairs.find((p) => p.pair === selectedPair) ?? demoPairs[0];
-  const drift = Math.sin(tickOffset * 0.7) * instrument.pipStep * 1.5;
-  const liveBid = Number((instrument.bid + drift).toFixed(instrument.decimals));
-  const liveAsk = Number((instrument.ask + drift).toFixed(instrument.decimals));
+  const hasMatchingChart =
+    liveChart && liveChart.symbol === instrument.pair && liveChart.timeframe === timeframe;
+  const liveBid = hasMatchingChart ? liveChart.bid : instrument.bid;
+  const liveAsk = hasMatchingChart ? liveChart.ask : instrument.ask;
   const execPrice = side === 'BUY' ? liveAsk : liveBid;
   const marginPct = parseFloat(instrument.margin) / 100;
-  const contractNotional = instrument.category === 'Crypto FX' ? lots * execPrice : lots * 100000;
+  const contractNotional =
+    instrument.category === 'Crypto FX'
+      ? lots * execPrice
+      : instrument.category === 'Commodities'
+        ? lots * execPrice * 100
+        : lots * 100000;
   const requiredMargin = Number((contractNotional * marginPct).toFixed(2));
 
   const tfSeed = TIMEFRAMES.indexOf(timeframe) * 5;
-  const candles = generateCandles(liveBid, instrument.pipStep, tfSeed);
+  const candles = hasMatchingChart && liveChart.candles.length > 0
+    ? liveChart.candles
+    : generateFallbackCandles(liveBid, instrument.pipStep, tfSeed, instrument.decimals);
   const minLow = Math.min(...candles.map((c) => c.low));
   const maxHigh = Math.max(...candles.map((c) => c.high));
   const priceRange = Math.max(maxHigh - minLow, instrument.pipStep * 5);
@@ -215,13 +267,13 @@ export function DemoPlatformModal({
           <div className="lg:col-span-8 p-gutter-md lg:p-gutter-lg border-b lg:border-b-0 lg:border-r border-light-outline-variant flex flex-col gap-gutter-md">
             {/* Instrument & Timeframe Controls */}
             <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="grid grid-cols-5 gap-1.5 w-full sm:w-auto">
                 {demoPairs.map((item) => (
                   <button
                     key={item.pair}
                     type="button"
                     onClick={() => setSelectedPair(item.pair)}
-                    className={`px-3 py-1.5 rounded-sm font-label text-label-sm transition-colors cursor-pointer ${
+                    className={`px-2.5 py-1.5 rounded-sm font-label text-label-sm text-center transition-colors cursor-pointer ${
                       item.pair === selectedPair
                         ? 'bg-light-primary text-light-on-primary'
                         : 'bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container'
@@ -265,10 +317,15 @@ export function DemoPlatformModal({
 
             {/* Chart Viewport */}
             <div className="rounded-md border border-light-outline-variant bg-light-background p-gutter-md">
-              <div className="flex items-center justify-between mb-2 font-mono text-body-sm tabular-nums">
-                <span className="font-title text-title-md text-light-on-surface">
-                  {instrument.pair} · {timeframe}
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2 font-mono text-body-sm tabular-nums">
+                <div className="flex items-center gap-2">
+                  <span className="font-title text-title-md text-light-on-surface">
+                    {instrument.pair} · {timeframe}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-sm bg-light-surface-container text-light-primary font-label text-label-sm">
+                    {hasMatchingChart && liveChart.live ? 'Live chart feed' : 'Indicative feed'}
+                  </span>
+                </div>
                 <div className="flex items-center gap-gutter-md">
                   <span className="text-light-on-surface-variant">
                     Bid: <strong className="text-light-on-surface">{liveBid.toFixed(instrument.decimals)}</strong>
@@ -276,7 +333,9 @@ export function DemoPlatformModal({
                   <span className="text-light-on-surface-variant">
                     Ask: <strong className="text-light-on-surface">{liveAsk.toFixed(instrument.decimals)}</strong>
                   </span>
-                  <span className="text-light-primary font-medium">Spread: {instrument.spread}</span>
+                  <span className="text-light-primary font-medium">
+                    Spread: {hasMatchingChart ? liveChart.spreadText : instrument.spread}
+                  </span>
                 </div>
               </div>
 
@@ -284,7 +343,7 @@ export function DemoPlatformModal({
                 viewBox={`0 0 ${chartWidth} ${chartHeight}`}
                 className="w-full h-56 select-none"
                 role="img"
-                aria-label={`${instrument.pair} simulated price chart`}
+                aria-label={`${instrument.pair} live price chart`}
               >
                 {[0.2, 0.4, 0.6, 0.8].map((ratio) => (
                   <line

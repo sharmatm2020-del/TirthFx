@@ -126,11 +126,10 @@ export default function App() {
               {/* Trust & Rating Badges */}
               <div className="grid grid-cols-3 lg:flex lg:flex-wrap items-center gap-gutter-sm lg:gap-gutter-xl pt-gutter-sm lg:pt-gutter-md border-t border-light-outline-variant">
                 <div className="flex items-center gap-gutter-sm">
-                  <span
-                    className="hidden lg:inline-block material-symbols-outlined text-light-tertiary text-headline-md"
-                    aria-hidden="true"
-                  >
-                    workspace_premium
+                  <span className="hidden lg:inline-flex shrink-0" aria-hidden="true">
+                    <span className="material-symbols-outlined text-light-tertiary text-headline-md">
+                      workspace_premium
+                    </span>
                   </span>
                   <div className="flex flex-col">
                     <span className="font-label text-label-sm lg:text-label-lg text-light-on-surface">
@@ -143,11 +142,10 @@ export default function App() {
                 </div>
 
                 <div className="flex items-center gap-gutter-sm">
-                  <span
-                    className="hidden lg:inline-block material-symbols-outlined text-light-primary text-headline-md"
-                    aria-hidden="true"
-                  >
-                    shop
+                  <span className="hidden lg:inline-flex shrink-0" aria-hidden="true">
+                    <span className="material-symbols-outlined text-light-primary text-headline-md">
+                      shop
+                    </span>
                   </span>
                   <div className="flex flex-col">
                     <span className="font-label text-label-sm lg:text-label-lg text-light-on-surface">
@@ -160,11 +158,10 @@ export default function App() {
                 </div>
 
                 <div className="flex items-center gap-gutter-sm">
-                  <span
-                    className="hidden lg:inline-block material-symbols-outlined text-light-primary text-headline-md"
-                    aria-hidden="true"
-                  >
-                    phone_iphone
+                  <span className="hidden lg:inline-flex shrink-0" aria-hidden="true">
+                    <span className="material-symbols-outlined text-light-primary text-headline-md">
+                      phone_iphone
+                    </span>
                   </span>
                   <div className="flex flex-col">
                     <span className="font-label text-label-sm lg:text-label-lg text-light-on-surface">
@@ -630,13 +627,13 @@ export default function App() {
                 </p>
                 <p className="text-balance">Global Client Support</p>
                 <a
-                  href="mailto:sharmatm223@gmail.com"
+                  href="mailto:sharmatm2023@gmail.com"
                   className="inline-flex items-center gap-gutter-xs text-dark-primary hover:underline pt-gutter-xs"
                 >
                   <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                     mail
                   </span>
-                  <span>sharmatm223@gmail.com</span>
+                  <span>sharmatm2023@gmail.com</span>
                 </a>
               </div>
             </div>
@@ -676,6 +673,15 @@ export default function App() {
                     className="hover:text-on-footer-surface text-left cursor-pointer"
                   >
                     Stocks &amp; ETFs
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProduct(RELATED_PRODUCTS[3])}
+                    className="hover:text-on-footer-surface text-left cursor-pointer"
+                  >
+                    Commodities
                   </button>
                 </li>
                 <li>
@@ -739,7 +745,7 @@ export default function App() {
               </h3>
               <ul className="flex flex-col gap-gutter-xs font-body text-body-sm text-dark-on-surface-variant">
                 <li>
-                  <a href="mailto:sharmatm223@gmail.com" className="hover:text-on-footer-surface">
+                  <a href="mailto:sharmatm2023@gmail.com" className="hover:text-on-footer-surface">
                     Client service
                   </a>
                 </li>
@@ -818,7 +824,7 @@ export default function App() {
                   </button>
                 </li>
                 <li>
-                  <a href="mailto:sharmatm223@gmail.com" className="hover:text-on-footer-surface">
+                  <a href="mailto:sharmatm2023@gmail.com" className="hover:text-on-footer-surface">
                     Contact Tirth FX
                   </a>
                 </li>
@@ -863,7 +869,7 @@ export default function App() {
               >
                 Privacy policy
               </button>
-              <a href="mailto:sharmatm223@gmail.com" className="hover:text-on-footer-surface">
+              <a href="mailto:sharmatm2023@gmail.com" className="hover:text-on-footer-surface">
                 Complaints
               </a>
             </div>
@@ -871,8 +877,8 @@ export default function App() {
               <p className="font-title text-title-md text-on-footer-surface">Disclaimer</p>
               <p>
                 This website is operated by Tirth FX. For client inquiries, account onboarding, or institutional partnerships, contact{' '}
-                <a href="mailto:sharmatm223@gmail.com" className="text-dark-primary underline">
-                  sharmatm223@gmail.com
+                <a href="mailto:sharmatm2023@gmail.com" className="text-dark-primary underline">
+                  sharmatm2023@gmail.com
                 </a>
                 .
               </p>
@@ -898,11 +904,14 @@ export default function App() {
         isOpen={callbackOpen}
         onClose={() => setCallbackOpen(false)}
       />
-      <DemoPlatformModal
-        isOpen={demoOpen}
-        initialPair={demoPair}
-        onClose={() => setDemoOpen(false)}
-      />
+      {demoOpen && (
+        <DemoPlatformModal
+          key={demoPair}
+          isOpen={demoOpen}
+          initialPair={demoPair}
+          onClose={() => setDemoOpen(false)}
+        />
+      )}
       <AllSpreadsModal
         isOpen={allSpreadsOpen}
         onClose={() => setAllSpreadsOpen(false)}

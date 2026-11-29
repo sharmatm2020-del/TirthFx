@@ -28,14 +28,14 @@ export function SpreadsSection({ onOpenAllSpreads, onTradePair }: SpreadsSection
       <div className="max-w-5xl mx-auto px-gutter-md lg:px-page-margin flex flex-col gap-gutter-md lg:gap-gutter-lg">
         <div className="flex flex-col gap-gutter-sm">
           <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
-            Forex spreads and margin
+            Forex &amp; commodities spreads and margin
           </h2>
         </div>
 
         <div>
           <div
             role="tablist"
-            aria-label="Forex product categories"
+            aria-label="Trading product categories"
             className="flex items-center gap-gutter-md lg:gap-gutter-lg border-b border-light-outline-variant mb-gutter-md lg:mb-gutter-lg overflow-x-auto"
           >
             {SPREAD_CATEGORIES.map((category, idx) => {

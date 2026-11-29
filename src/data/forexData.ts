@@ -1,11 +1,11 @@
-export type SpreadTabId = 'fx-spot' | 'crypto-fx' | 'fx-options';
+export type SpreadTabId = 'fx-spot' | 'crypto-fx' | 'fx-options' | 'commodities';
 
 export interface SpreadRow {
   pair: string;
   spread: string;
   margin: string;
   proMargin?: string;
-  category: 'Major' | 'Minor' | 'Exotic' | 'Crypto FX' | 'FX Options';
+  category: 'Major' | 'Minor' | 'Exotic' | 'Crypto FX' | 'FX Options' | 'Commodities';
   bid: number;
   ask: number;
   pipStep: number;
@@ -20,11 +20,9 @@ export interface SpreadCategoryData {
 }
 
 export const STITCH_IMAGES = {
-  logo: 'https://lh3.googleusercontent.com/aida/ALJJyrBcmAqmOt-MlpSi0P0OWsmlrQO4CCoETBtnelfeTbABqspP9j5LRUn5usaxTDnGcs4AN47J-2gemPhHtK0De6_2oqxyEmHWCopR-udR0APguWNHuiYPp-3AkKUClauzoHnUkvW3gI5voDF8HFTKQdZ6xjnhUjiPqBJrhCG7ZipRzRjh4x_JT-tolzNfQ6KzS9bD2k1cwsu3SxcfgetriecfBFfjAmwbxZUuo4jQ8JXb1Rg-a8oTrdukec9S',
-  heroApp:
-    'https://lh3.googleusercontent.com/aida/ALJJyrAkSDbgxruMXrvmAM0m2Apsy3yeQ-lXxlW4KsaWCqM59iNJdCq18eu1cj0lpOT6iySYkPSHqh6KIlpxPfmFqi3GO4wHDJl50p3yenjBetgiJ0-ZVnjWMBd4vG_PXRLw85qwE7SCF5nCEC_gw6b8rCE26xerF8t2-pKKRpmEYzyQxy5LGAgkDTPpcli4JDInJX15vGBt1_O1CxJMD3bcWZ8W9LD908vQJE2nNuiLvQ3Hop7wze9WZpn1RQ',
-  platformDesktop:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBfsfToLf5yPfHVmwXIb1WeNvWBGIxeBJMp2zXYXJ3Gtp71YTsYCTiRZKukew-4yVGlNnPEyxUc-iIMHjaiiPF4FauR2OALmLDKkvZgYo9sSKsRIZY9E0SI30tHK33jCyGE1IZQluZrE9lw_fFWnOt6cO7w7wziDdxOgfHx-w6IE2fCwzWStEW5aKXyMzRRgNswUgaxsiG-KfTSn8EfOzYD-Sf17ZU2xZYKqXFmvWx9ZTUtKvcMhQpRyWiN8H1UWB_P29k',
+  logo: '/src/assets/images/tirth_fx_logo_1795975237587.jpg',
+  heroApp: '/src/assets/images/hero_forex_app_1795975239474.jpg',
+  platformDesktop: '/src/assets/images/platform_desktop_preview_1795975239465.jpg',
 } as const;
 
 export const OPEN_ACCOUNT_URL = 'https://my.cgtrade.com/register/?lid=5336&pid=315375';
@@ -136,6 +134,68 @@ export const SPREAD_CATEGORIES: SpreadCategoryData[] = [
         ask: 1.26825,
         pipStep: 0.0001,
         decimals: 5,
+      },
+    ],
+  },
+  {
+    id: 'commodities',
+    label: 'Commodities',
+    firstColumnLabel: 'Commodities',
+    rows: [
+      {
+        pair: 'XAUUSD',
+        spread: '0.12 pts',
+        margin: '5%',
+        proMargin: '2.00%',
+        category: 'Commodities',
+        bid: 2648.50,
+        ask: 2648.62,
+        pipStep: 0.1,
+        decimals: 2,
+      },
+      {
+        pair: 'XAGUSD',
+        spread: '0.02 pts',
+        margin: '10%',
+        proMargin: '3.00%',
+        category: 'Commodities',
+        bid: 31.420,
+        ask: 31.440,
+        pipStep: 0.01,
+        decimals: 3,
+      },
+      {
+        pair: 'USOIL',
+        spread: '0.03 pts',
+        margin: '10%',
+        proMargin: '5.00%',
+        category: 'Commodities',
+        bid: 70.85,
+        ask: 70.88,
+        pipStep: 0.01,
+        decimals: 2,
+      },
+      {
+        pair: 'UKOIL',
+        spread: '0.03 pts',
+        margin: '10%',
+        proMargin: '5.00%',
+        category: 'Commodities',
+        bid: 74.62,
+        ask: 74.65,
+        pipStep: 0.01,
+        decimals: 2,
+      },
+      {
+        pair: 'NATGAS',
+        spread: '0.004 pts',
+        margin: '10%',
+        proMargin: '5.00%',
+        category: 'Commodities',
+        bid: 3.185,
+        ask: 3.189,
+        pipStep: 0.001,
+        decimals: 3,
       },
     ],
   },
@@ -277,6 +337,7 @@ export const EXTENDED_FX_PAIRS: SpreadRow[] = [
   },
   ...SPREAD_CATEGORIES[1].rows,
   ...SPREAD_CATEGORIES[2].rows,
+  ...SPREAD_CATEGORIES[3].rows,
 ];
 
 export interface PlatformFeature {
@@ -420,13 +481,13 @@ export const RELATED_PRODUCTS: MultiAssetProduct[] = [
     marketsCount: '22,000+ equities',
   },
   {
-    id: 'other',
-    title: 'Other products',
-    description: 'Our full multi-asset offering, including precious metals, commodities, and bonds.',
+    id: 'commodities',
+    title: 'Commodities',
+    description: 'Precious metals, energy, and agricultural markets including Spot Gold (XAUUSD), Silver, and Crude Oil.',
     highlights: [
       'Spot Gold (XAUUSD) and Silver (XAGUSD) with institutional liquidity',
-      'Government and corporate bonds across 25+ sovereign issuers',
-      'Commodity futures including Energy, Metals, and Agriculture',
+      'WTI (USOIL), Brent Crude (UKOIL), and Natural Gas (NATGAS) CFDs',
+      'Unified multi-asset margin pool alongside FX spot and options',
     ],
     typicalSpreadOrFee: 'XAUUSD from $0.12',
     marketsCount: '5,000+ instruments',
@@ -584,7 +645,7 @@ export const LEGAL_DOCUMENTS: Record<string, { title: string; sections: { headin
       },
       {
         heading: 'Client Inquiries',
-        body: 'For privacy requests or data access inquiries, contact the Tirth FX Global Markets Desk at sharmatm223@gmail.com.',
+        body: 'For privacy requests or data access inquiries, contact the Tirth FX Global Markets Desk at sharmatm2023@gmail.com.',
       },
     ],
   },

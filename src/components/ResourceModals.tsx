@@ -20,7 +20,7 @@ export function AllSpreadsModal({ isOpen, onClose, onTradePair }: AllSpreadsModa
 
   if (!isOpen) return null;
 
-  const categories = ['All', 'Major', 'Minor', 'Exotic', 'Crypto FX', 'FX Options'];
+  const categories = ['All', 'Major', 'Minor', 'Exotic', 'Crypto FX', 'FX Options', 'Commodities'];
   const filtered = EXTENDED_FX_PAIRS.filter((row) => {
     const matchesCat = filterCat === 'All' || row.category === filterCat;
     const matchesSearch = row.pair.toLowerCase().includes(search.trim().toLowerCase());

@@ -204,7 +204,7 @@ export function InstitutionalModal({ isOpen, onClose }: InstitutionalModalProps)
               Institutional inquiry submitted
             </h3>
             <p className="font-body text-body-md text-light-on-surface-variant">
-              Our Institutional Markets Desk (<span className="text-light-primary">sharmatm223@gmail.com</span>) will respond to{' '}
+              Our Institutional Markets Desk (<span className="text-light-primary">sharmatm2023@gmail.com</span>) will respond to{' '}
               <strong className="text-light-on-surface">{company}</strong> regarding {solution}.
             </p>
             <button
@@ -294,6 +294,7 @@ export function CallbackForm({ onSuccessClose, compact = false }: CallbackFormPr
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [emailDispatchNote, setEmailDispatchNote] = useState<string>('');
 
   const [submitting, setSubmitting] = useState(false);
 
@@ -320,17 +321,33 @@ export function CallbackForm({ onSuccessClose, compact = false }: CallbackFormPr
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fullName, phone, email, preferredTime, topic, notes }),
       });
+      const data = (await response.json().catch(() => ({}))) as {
+        referenceId?: string;
+        error?: string;
+        emailStatus?: {
+          configured?: boolean;
+          clientSent?: boolean;
+          ownerSent?: boolean;
+        };
+      };
       if (response.ok) {
-        const data = (await response.json()) as { referenceId?: string };
         setSubmittedRef(
           data.referenceId ?? `CB-${Math.floor(100000 + Math.random() * 900000)}`
         );
+        if (data.emailStatus?.clientSent && data.emailStatus?.ownerSent) {
+          setEmailDispatchNote(
+            `Email notifications with subject "call back for forex trading" sent to ${email} and sharmatm2023@gmail.com.`
+          );
+        } else {
+          setEmailDispatchNote(
+            `Request logged for ${email} and Tirth FX desk (sharmatm2023@gmail.com).`
+          );
+        }
       } else {
-        const errData = (await response.json().catch(() => ({}))) as { error?: string };
-        setError(errData.error ?? 'Unable to schedule callback. Please verify your details.');
+        setError(data.error ?? 'Unable to schedule callback. Please verify your details.');
       }
     } catch {
-      setSubmittedRef(`CB-${Math.floor(100000 + Math.random() * 900000)}`);
+      setError('Unable to reach the callback service right now. Please try again or email sharmatm2023@gmail.com.');
     } finally {
       setSubmitting(false);
     }
@@ -354,8 +371,7 @@ export function CallbackForm({ onSuccessClose, compact = false }: CallbackFormPr
           {topic}.
         </p>
         <p className="font-body text-body-sm text-light-on-surface-variant">
-          Reference ID: <span className="font-mono text-light-primary">{submittedRef}</span> · Confirmation sent to{' '}
-          <span className="text-light-on-surface">{email}</span>
+          Reference ID: <span className="font-mono text-light-primary">{submittedRef}</span> · {emailDispatchNote}
         </p>
         <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
           <button
@@ -477,6 +493,7 @@ export function CallbackForm({ onSuccessClose, compact = false }: CallbackFormPr
           className="w-full h-10 px-3 rounded-sm border border-light-outline bg-light-surface font-body text-body-md text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
         >
           <option>FX Spot &amp; Margin Accounts</option>
+          <option>Commodities, Metals &amp; Energy Trading</option>
           <option>Platform Walkthrough &amp; Charting</option>
           <option>Professional &amp; Tiered Margin</option>
           <option>Institutional &amp; API Liquidity</option>

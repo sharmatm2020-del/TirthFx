@@ -8,7 +8,8 @@ This application uses a **React + Vite + Tailwind CSS** frontend served by a **N
 - **Backend**: Express (`server.ts`) bundled into `dist/server.js`, listening on `process.env.PORT` and host `0.0.0.0`
 - **API Endpoints**:
   - `GET /api/health` — Render health check endpoint
-  - `POST /api/callback` — Server-side callback request validation endpoint
+  - `GET /api/charts?symbol=EURUSD&timeframe=15M` — Live market chart OHLC & Bid/Ask feed for FX, Crypto FX, and Commodities (`XAUUSD`, `XAGUSD`, `USOIL`, `UKOIL`, `NATGAS`) with deterministic fallback
+  - `POST /api/callback` — Server-side callback validation and dual email dispatch (`call back for forex trading`) to both the client and `OWNER_EMAIL`
 - **Gemini AI Usage**: Currently, no Gemini API calls are active in the application. The `@google/genai` package is installed in `package.json` for optional future server-side routes in `server.ts`. Never place `GEMINI_API_KEY` in frontend code or `VITE_*` variables.
 
 ---
@@ -36,6 +37,9 @@ Add these in your Render service **Environment** tab:
 | Key | Value | Required | Notes |
 | --- | --- | --- | --- |
 | `NODE_ENV` | `production` | Recommended | Ensures Express serves the built `dist/` frontend instead of Vite dev middleware (also set in `npm start`). |
+| `OWNER_EMAIL` | `sharmatm2023@gmail.com` | Required for callbacks | Destination email receiving callback notifications. |
+| `SMTP_USER` | `sharmatm2023@gmail.com` | Required for email | Gmail account sending callback emails. |
+| `SMTP_PASS` | Your 16-character Gmail App Password | Required for email | Store **only** in Render's private Environment tab (never commit to GitHub). |
 | `APP_URL` | `https://<your-service-name>.onrender.com` | Optional | Your Render service URL after first deploy. |
 | `GEMINI_API_KEY` | Your Gemini API key from Google AI Studio | Optional | Not currently called by the app; only needed if you later add server-side Gemini routes in `server.ts`. |
 
